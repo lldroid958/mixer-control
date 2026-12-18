@@ -1,0 +1,3 @@
+repo: wmas-spec
+commit: TODO-pin-after-first-export
+export: build/export/params.json
