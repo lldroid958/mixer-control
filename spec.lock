@@ -1,3 +1,8 @@
-repo: wmas-spec
-commit: TODO-pin-after-first-export
+# Pinned spec sources. Numbers are read from each export, never copied into this repo.
+# Regenerate an export in its repo with: python tools/export_json.py (build/ is untracked there).
+
+# Single spec source. Analog front end (preamp, pad, +48V), FPGA DSP functions and contracts, routing, stacking.
+repo: diy-aes67-mixer
+commit: 8361fd00fda9476d03866f06a28660b72953d5b7   # branch fix/rtl-tier1-strict-xml, NOT yet on main; re-pin after merge
 export: build/export/params.json
+dsp_contracts: fpga/golden/contracts/*.yaml
