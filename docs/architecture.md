@@ -17,7 +17,7 @@
 - Each FPGA board has a small bridge MCU (STM32H5/H7 class) with Ethernet.
   It talks to the Artix-7 over SPI/QSPI and exposes the register file over the network.
 - Control uses Ethernet to every node.
-  Control-over-LVDS is a possible later option; reserve a sideband slot in the link format (raise against `wmas-spec`).
+  Control-over-LVDS is a possible later option; reserve a sideband slot in the link format (raise against `diy-aes67-mixer`).
 - The Mac is a peer, not a slave: the controller sends it the host half of the compiled graph.
 
 ## Scene model

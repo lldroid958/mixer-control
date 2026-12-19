@@ -1,7 +1,7 @@
 //! Scene model and first constraint checker.
 //!
 //! ASSUMPTION: latencies are in samples and supplied per node; real values
-//! come from wmas-spec params once pinned (see spec.lock).
+//! come from diy-aes67-mixer params once pinned (see spec.lock).
 
 use std::collections::HashSet;
 
