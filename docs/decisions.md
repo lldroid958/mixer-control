@@ -26,6 +26,18 @@
 14. Spec pin: `spec.lock` pins `diy-aes67-mixer` at a commit on an unmerged feature branch. Re-pin after it merges to main.
 15. `AGENTS.md` now names `diy-aes67-mixer` as the spec repo and the target FPGA (the Artix-7), not WMAS.
 16. Deferred: channel level metering (surface option and metering data source; see layout section).
+17. Sub-1 GHz RF coexistence and regulatory baseline (from System-Wide Engineering Notice, 2026-12-19):
+    - **Regulatory baseline:** Singapore IMDA TS SRD (Issue 1 Rev 3), Row 30b (917–925 MHz).
+    - **Spectrum contention:** If a Sub-1 GHz control RF link is used, it shares the 918–924 MHz cavity-filter passband with Quad-Link Hybrid RF Video (`921-A` @ 919.0 MHz, `921-B` @ 923.0 MHz, 2.0 MHz BW each). Simultaneous co-sited TX bursts (+29.15 dBm EIRP cited in notice) risk LNA/ADC compression, `< 1 dB` noise-floor-lift failures, and 915 / 927 MHz IMD3 spurs.
+    - **Timing mismatch:** Quad-Link uses a 16.67 ms (60 Hz) master frame tick; the notice cites 5.00 ms (Mode A: 919/921/923 MHz) or 20.00 ms (Mode B: 6.0 MHz @ 921 MHz or 2x3.0 MHz AFA) superframes for the `mixer-control` RF link.
+    - **Spec gap / unpinned parameters:** `AFA_CH_IDX`, `AFA_MASK`, Mode A/B definitions, `P0`–`P3` framing, `~16.63 kbps` steady-state load (`~3.25%` of `512 kbps`), and the `28-byte` UDP/IPv4 header overhead are referenced in the notice but do not yet exist in this repo or in `spec.lock`. They must be pinned or formally defined before implementation (AGENTS.md rules 1 and 2).
+    - **Open:** Whether to lock `AFA_CH_IDX` to a single guard-spaced slot (e.g. 921 MHz) and demote Mode B (6.0 MHz) to lab/fallback-only so it does not wipe out `921-A/B`; how to expose a coordinator-driven `AFA_MASK` / TX-blanking interface compatible with the Quad-Link 60 Hz / PTP master tick.
+18. Control RF transport, reliability, security, and link-loss behavior (consolidates `docs/brief-rf-link.md` open questions into `docs/decisions.md` per notice Section 3.B):
+    - **Form factor & wired fallback:** separate wireless hardware vs. web UI client (extends item 9), and whether a wired fallback is required.
+    - **Transport reliability split:** dual vs. single transport for reliable ordered control (`P0`–`P2`: parameters, touch, refusals) vs. droppable metering (`P3`). Complements item 1 (AES70/OCA vs. custom binary).
+    - **Security:** pairing, authentication, and protection against unauthorized writes (especially `+48 V` and output levels).
+    - **Link-loss & reconnect:** full state resync on reconnect, touched-control handling, operator indication, and confirmation that audio and scene state continue uninterrupted off-surface.
+    - **Control-plane & latency boundaries:** `mixer-control` (Human/Scene Plane: `SCENE_RECALL`, `scene_epoch`, `PARAM_DELTA`, `P0`–`P3`) stays strictly separate from the WMAS Control Plane (2.4 GHz mesh + in-band Sub-GHz DL control SCs). Control-surface latency is separate from the audio latency budget and must not be counted inside it.
 
 ### Control surface bank layout (ASSUMPTION, see open item 9)
 
